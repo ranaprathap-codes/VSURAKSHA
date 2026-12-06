@@ -1,0 +1,30 @@
+# Local PostgreSQL for migration/RLS rehearsal and fast tests.
+# The hosted Supabase project is the development database of record (D-007);
+# this container exists so schema/RLS work never requires the network.
+# Start:  podman compose --file infra/compose.yaml up -d
+# Stop:   podman compose --file infra/compose.yaml down
+# Reset:  podman compose --file infra/compose.yaml down -v
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: vsuraksha-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vsuraksha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vsuraksha_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-vsuraksha}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - vsuraksha_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vsuraksha} -d ${POSTGRES_DB:-vsuraksha}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+# Redis is intentionally deferred (D-004/D-006): add only when a measured
+# workload requires a queue broker, per docs/tech.md §12.
+
+volumes:
+  vsuraksha_pgdata:

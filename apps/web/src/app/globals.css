@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * V-SURAKSHA design tokens — light theme foundation.
+ * Proposed starting values from docs/uidesign.md §12.3; contrast validation
+ * is an open item and must be tested before pilot (see canonical register).
+ */
+:root {
+  color-scheme: light;
+
+  --vs-color-primary: #2563eb;
+  --vs-color-ai: #7c3aed;
+  --vs-color-network: #0891b2;
+  --vs-color-verified: #0d9488;
+  --vs-color-success: #16a36a;
+  --vs-color-warning: #d97706;
+  --vs-color-danger: #dc4c4c;
+
+  --vs-bg-page: #f7f9fc;
+  --vs-bg-surface: #ffffff;
+  --vs-bg-subtle: #f1f5f9;
+  --vs-text-primary: #172033;
+  --vs-text-secondary: #526078;
+  --vs-border: #e2e8f0;
+
+  --vs-radius-card: 1rem;
+  --vs-radius-control: 0.75rem;
+}
+
+body {
+  background-color: var(--vs-bg-page);
+  color: var(--vs-text-primary);
+}
+
+.vs-surface {
+  background-color: var(--vs-bg-surface);
+  border: 1px solid var(--vs-border);
+  border-radius: var(--vs-radius-card);
+}
