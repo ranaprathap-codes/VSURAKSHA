@@ -25,3 +25,6 @@ Thumbs.db
 # Supabase local
 supabase/.branches
 supabase/.temp
+
+# Local secret notes must never be tracked (see decision-register / NFR-SEC-005)
+docs/supa.txt
