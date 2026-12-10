@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # V**SURAKSHA**
 
 **Intelligence. Collaboration. Protection.**
@@ -86,3 +87,7 @@ Secrets: only `.env.example` (placeholders) is committed. Service-role keys stay
 4. Public, user-private, reviewer, tenant and disclosure data remain strictly separated.
 5. Evidence lives in private Supabase Storage buckets; metadata in PostgreSQL; access is always server-authorized.
 6. Assessment scores are private by default; publication requires explicit, scoped, revocable consent.
+=======
+# VSURAKSHA
+WE MAKE IT SAFE
+>>>>>>> 80a592234eb86dfeee158d60f55c0acf0e9ac7ad
