@@ -1,0 +1,2 @@
+import PageHeader from "@/components/PageHeader";
+export default function Methodology(){return <div className="vs-page"><PageHeader eyebrow="Assurance" title="Assessment methodology" description="The public methodology is presented only as a high-level summary; detailed criteria remain restricted." /><article className="vs-card vs-card-padding"><h2>Core principles</h2><p>Human-reviewed evidence, scoped test scenarios, authenticated agents and consent-controlled certification.</p></article></div>}

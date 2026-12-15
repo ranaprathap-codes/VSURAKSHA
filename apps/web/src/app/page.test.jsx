@@ -10,8 +10,10 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the planning-baseline status so no screen can be mistaken for a live feature", () => {
+  it("links to the Scam Solution Exchange, intelligence, and report flows", () => {
     render(<HomePage />);
-    expect(screen.getByText(/planning baseline/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /explore solution exchange/i })).toHaveAttribute("href", "/exchange");
+    expect(screen.getByRole("link", { name: /explore intelligence/i })).toHaveAttribute("href", "/threat-intelligence");
+    expect(screen.getByRole("link", { name: /submit a report/i })).toHaveAttribute("href", "/reports/new");
   });
 });

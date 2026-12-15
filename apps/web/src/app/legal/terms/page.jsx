@@ -1,0 +1,2 @@
+import PageHeader from "@/components/PageHeader";
+export default function TermsPage(){return <div className="vs-page"><PageHeader eyebrow="Legal" title="Terms of use" description="Draft summary — final terms require review before production use." /><article className="vs-card vs-card-padding"><p>Do not submit evidence you are not authorized to share. Treat unverified community reports as allegations, not confirmed incidents.</p></article></div>}

@@ -1,0 +1,2 @@
+import PageHeader from "@/components/PageHeader";
+export default function PrivacyPage(){return <div className="vs-page"><PageHeader eyebrow="Legal" title="Privacy notice" description="Draft summary — final legal terms require review before production use." /><article className="vs-card vs-card-padding"><p>V-SURAKSHA separates public-safe information from private reports, evidence, tenant incidents and confidential assessment results. Backend authorization is the authority for access.</p></article></div>}
