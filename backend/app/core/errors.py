@@ -4,15 +4,19 @@ Error responses never expose stack traces, SQL messages, internal paths,
 secret names or raw JWT claims.
 """
 
-from dataclasses import dataclass, field
+from typing import Any
 
 
-@dataclass(frozen=True)
 class AppError(Exception):
-    code: str
-    message: str
-    status_code: int = 400
-    details: list | None = field(default=None)
+    """Application error carrying a stable error code + HTTP status."""
+
+    def __init__(self, code: str, message: str, status_code: int = 400,
+                 details: Any = None):
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+        self.details = details
+        super().__init__(message)
 
 
 class ErrorCodes:

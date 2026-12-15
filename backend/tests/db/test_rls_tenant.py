@@ -8,7 +8,8 @@ import uuid
 
 import psycopg2
 import pytest
-from conftest import ALICE, BOB, ORG_A, ORG_B, actor
+
+from tests.db.conftest import ALICE, ORG_A, ORG_B, actor
 
 
 def _create_incident(db, org, title="Tenant isolation incident title"):
@@ -62,7 +63,7 @@ class TestCrossTenantIncidents:
             assert cur.rowcount == 0
 
     def test_revoked_member_loses_access_immediately(self, db, org_member):
-        own = _create_incident(db, ORG_A)
+        _create_incident(db, ORG_A)
         with actor(db, org_member) as cur:
             cur.execute("select count(*) from enterprise.internal_incidents")
             assert cur.fetchone()[0] >= 1
@@ -120,8 +121,14 @@ class TestMembershipRoles:
         with actor(db, ALICE) as cur:  # ALICE owns ORG_A (seed)
             newcomer = uuid.uuid4()
             with actor(db, role="service") as cur2:
-                cur2.execute("insert into auth.users (id, email) values (%s, %s)", (newcomer, f"{newcomer}@example.test"))
-                cur2.execute("insert into identity.profiles (id, display_name) values (%s, %s)", (newcomer, "Newcomer"))
+                cur2.execute(
+                    "insert into auth.users (id, email) values (%s, %s)",
+                    (newcomer, f"{newcomer}@example.test"),
+                )
+                cur2.execute(
+                    "insert into identity.profiles (id, display_name) values (%s, %s)",
+                    (newcomer, "Newcomer"),
+                )
             cur.execute(
                 "insert into enterprise.organization_members"
                 " (organization_id, user_id, membership_role, membership_status, joined_at)"
@@ -230,3 +237,4 @@ class TestCrossTenantAssurance:
         with actor(db, org_member) as cur:
             cur.execute("select id from assurance.score_snapshots where id = %s", (snapshot,))
             assert cur.fetchone() is None
+

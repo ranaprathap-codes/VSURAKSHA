@@ -11,10 +11,10 @@ def test_healthz_returns_ok():
     assert response.json()["status"] == "ok"
 
 
-def test_readyz_returns_ready_with_empty_checks():
+def test_readyz_reports_database_check():
     response = client.get("/readyz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ready", "checks": {}}
+    assert response.json() == {"status": "ready", "checks": {"database": "ok"}}
 
 
 def test_request_id_is_echoed():

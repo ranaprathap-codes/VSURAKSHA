@@ -4,7 +4,8 @@ import uuid
 
 import psycopg2
 import pytest
-from conftest import ALICE, BOB, DEMO_REPORT, actor
+
+from tests.db.conftest import ALICE, BOB, DEMO_REPORT, actor
 
 
 def _create_report(db, reporter, category="phishing"):
@@ -162,3 +163,4 @@ class TestEvidenceNestedAccess:
                     " media_type, byte_size) values (%s, %s, %s, 'image/png', 100)",
                     (rid, BOB, path),
                 )
+

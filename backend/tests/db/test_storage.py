@@ -6,9 +6,7 @@ hosted project. Storage authorization is tested independently of table RLS.
 
 import uuid
 
-import psycopg2
-import pytest
-from conftest import ALICE, BOB, actor
+from tests.db.conftest import ALICE, BOB, actor
 
 BUCKETS = ["private-evidence", "private-disclosure-evidence",
            "private-assessment-artifacts", "private-report-exports"]
@@ -99,3 +97,4 @@ class TestAssessmentArtifactPolicies:
         with actor(db, role="service") as cur:
             cur.execute("select id from storage.objects where id = %s", (oid,))
             assert cur.fetchone() is not None
+

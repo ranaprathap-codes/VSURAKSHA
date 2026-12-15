@@ -1,9 +1,11 @@
-"""Application settings. Only non-secret operational configuration lives here.
+"""Application settings (Slice 3).
 
-Secrets (DATABASE_URL, SUPABASE_SERVICE_ROLE_KEY, signing keys) are loaded from
-the environment in the modules that need them and are never logged or returned
-in responses. See docs/decision-register.md D-007 for the environment strategy.
+Secrets come from the environment only; nothing secret is ever logged or
+returned in responses. JWT verification supports both Supabase JWKS (RS256/ES256)
+and the legacy shared-secret HS256 mode; tests use the HS256 path.
 """
+
+from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,5 +16,42 @@ class Settings(BaseSettings):
     environment: str = "local"
     log_level: str = "INFO"
 
+    # Database (Supabase DATABASE_URL, postgres role).
+    database_url: str = "host=localhost port=54329 dbname=vsuraksha_test user=postgres"
+    db_pool_min: int = 1
+    db_pool_max: int = 8
 
-settings = Settings()
+    # Auth: Supabase project.
+    supabase_url: str = ""
+    supabase_jwt_secret: str = ""  # legacy HS256 mode
+    jwt_issuer: str = ""
+    jwt_audience: str = "authenticated"
+    jwt_algorithms: str = "HS256"  # comma-separated, e.g. "RS256,ES256"
+
+    # Storage (service role — server only).
+    supabase_service_role_key: str = ""
+
+    # Abuse controls (requests per minute per principal on sensitive routes).
+    rate_limit_report_per_minute: int = 10
+    rate_limit_quiz_per_minute: int = 20
+
+    # Comma-separated CORS origins (api-contract §15). Never "*".
+    cors_origins: str = "http://localhost:3000"
+
+    @property
+    def jwks_url(self) -> str:
+        if self.supabase_url:
+            return f"{self.supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json"
+        return ""
+
+    @property
+    def jwt_algorithm_list(self) -> list[str]:
+        return [a.strip() for a in self.jwt_algorithms.split(",") if a.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+
+settings = get_settings()

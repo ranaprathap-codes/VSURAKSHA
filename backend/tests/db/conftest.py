@@ -7,6 +7,7 @@ service-role (DOC-13 §18, DOC-19 §8.3).
 """
 
 import json
+import os
 import pathlib
 import subprocess
 import time
@@ -15,8 +16,8 @@ from contextlib import contextmanager
 
 import psycopg2
 import psycopg2.extras
-from psycopg2 import sql
 import pytest
+from psycopg2 import sql
 
 # Make psycopg2 adapt uuid.UUID parameters transparently.
 psycopg2.extras.register_uuid()
@@ -30,8 +31,9 @@ PG_BIN = pathlib.Path(r"C:\Program Files\PostgreSQL\18\bin")
 # Outside OneDrive and outside volatile temp: survives restarts, never committed.
 PGDATA = pathlib.Path(r"C:\Users\ranap\.vsuraksha-pg\pgdata")
 PG_PORT = 54329
+DB_TEST_NAME = os.environ.get("VSURAKSHA_DB_TEST_NAME", "vsuraksha_test")
 
-ADMIN_DSN = f"host=localhost port={PG_PORT} dbname=vsuraksha_test user=postgres"
+ADMIN_DSN = f"host=localhost port={PG_PORT} dbname={DB_TEST_NAME} user=postgres"
 
 
 def _pg_ready() -> bool:
@@ -84,8 +86,8 @@ def migrated_db(pg_cluster):
     admin = psycopg2.connect(f"host=localhost port={PG_PORT} dbname=postgres user=postgres")
     admin.autocommit = True
     with admin.cursor() as cur:
-        cur.execute("DROP DATABASE IF EXISTS vsuraksha_test")
-        cur.execute("CREATE DATABASE vsuraksha_test")
+        cur.execute(f"DROP DATABASE IF EXISTS {DB_TEST_NAME}")
+        cur.execute(f"CREATE DATABASE {DB_TEST_NAME}")
     admin.close()
 
     conn = psycopg2.connect(ADMIN_DSN)

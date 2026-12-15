@@ -4,7 +4,8 @@ import uuid
 
 import psycopg2
 import pytest
-from conftest import ALICE, BOB, ORG_A, ORG_B, actor
+
+from tests.db.conftest import ALICE, ORG_A, actor
 
 EXPECTED_SCHEMAS = {
     "shared", "identity", "enterprise", "network", "intelligence", "verification",
@@ -287,3 +288,4 @@ class TestIntegrityConstraints:
             # clock_timestamp() moves even inside one transaction, so a triggered
             # update must strictly advance updated_at.
             assert after > before
+

@@ -5,7 +5,8 @@ import uuid
 
 import psycopg2
 import pytest
-from conftest import ALICE, BOB, DEMO_SCENARIO, ORG_A, ORG_B, actor
+
+from tests.db.conftest import ALICE, BOB, DEMO_SCENARIO, ORG_A, ORG_B, actor
 
 
 class TestPrivilegeEscalation:
@@ -228,3 +229,4 @@ class TestLabEventAuthority:
                     " values (%s, 1, 'run.started')",
                     (run,),
                 )
+
