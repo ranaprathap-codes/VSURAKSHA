@@ -16,7 +16,13 @@ insert into identity.profiles (id, display_name, username, bio) values
 on conflict (id) do nothing;
 
 insert into identity.user_roles (user_id, role_id)
-select '11111111-1111-4111-8111-111111111111', id from identity.roles where role_key = 'registered_user'
+select uid, r.id
+from (values
+    ('11111111-1111-4111-8111-111111111111'::uuid),
+    ('22222222-2222-4222-8222-222222222222'::uuid)
+) as u(uid)
+cross join identity.roles r
+where r.role_key = 'registered_user'
 on conflict do nothing;
 
 -- Demo organizations (fictitious; names must never match real companies).
@@ -70,4 +76,81 @@ insert into lab.scenarios (id, scenario_key, scenario_version, scenario_type, ti
      'DEMO DATA — fictional scenario where a caller claims to be payment support and pressures the user to approve a collect request.',
      'Recognize urgency pressure and avoid approving unexpected payment requests.',
      'easy', true)
+on conflict (id) do nothing;
+
+-- Demo Scam Solution Exchange fixtures (strictly synthetic, labelled DEMO DATA).
+insert into network.exchange_cases (id, report_id, workflow_stage, assigned_organization_id, sanitized_case_brief, reported_at) values
+    ('12121212-1212-4121-8121-121212121212', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+     'reported', null,
+     'DEMO DATA — sanitized summary of a synthetic payment collect request report.', now())
+on conflict (id) do nothing;
+
+insert into network.scam_solutions (
+    id, threat_id, category, source_type, solution_type, submitted_by, submitter_role_label,
+    organization_id, title, summary, recovery_steps, prevention_steps, corrective_actions,
+    sanitized_public_title, sanitized_public_summary, contains_sensitive_claims,
+    requires_human_review, verification_status, publication_status, verified_at, published_at,
+    current_version, rating_count, rating_sum, average_rating, helpful_count, is_demo
+) values
+    ('34343434-3434-4343-8343-343434343434', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+     'impersonation', 'organization_verified', 'recovery_guidance', '11111111-1111-4111-8111-111111111111', 'organization_member',
+     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+     'DEMO: Official callback verification & collect-request freeze',
+     'DEMO DATA — Verified guidance from Demo Fintech One on stopping fake support callback scams and freezing unauthorized collect requests.',
+     '["Freeze instant collect approvals inside the official app security tab.", "Capture the transaction reference ID and contact official in-app support within 15 minutes.", "File a dispute through the verified helpline listed on the official bank card."]'::jsonb,
+     '["Never approve a collect request to receive a refund.", "Verify caller identity exclusively through an in-app callback challenge."]'::jsonb,
+     '["Deployed automatic collect-request cool-off alerts for flagged callback numbers.", "Added explicit warning banner before approving high-value collect requests."]'::jsonb,
+     'DEMO: Official callback verification & collect-request freeze',
+     'DEMO DATA — Verified guidance from Demo Fintech One on stopping fake support callback scams and freezing unauthorized collect requests.',
+     false, true, 'verified', 'published', now() - interval '2 days', now() - interval '1 day',
+     1, 1, 5, 5.00, 1, true),
+    ('56565656-5656-4565-8565-565656565656', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+     'upi_payment_fraud', 'community_suggestion', 'community_workaround', '22222222-2222-4222-8222-222222222222', 'researcher',
+     null,
+     'DEMO: Community checklist for spotting spoofed support numbers',
+     'DEMO DATA — Community-submitted verification checklist for distinguishing genuine customer care lines from spoofed VoIP callbacks.',
+     '["Disconnect immediately and dial the number printed on the back of your payment card.", "Check recent SMS headers for short-code mismatch before taking action."]'::jsonb,
+     '["Enable transaction SMS alerts for all accounts.", "Disable remote screen-sharing permissions on mobile devices."]'::jsonb,
+     '[]'::jsonb,
+     'DEMO: Community checklist for spotting spoofed support numbers',
+     'DEMO DATA — Community-submitted verification checklist for distinguishing genuine customer care lines from spoofed VoIP callbacks.',
+     false, true, 'verified', 'published', now() - interval '1 day', now() - interval '12 hours',
+     1, 1, 4, 4.00, 1, true)
+on conflict (id) do nothing;
+
+insert into network.solution_revisions (
+    id, solution_id, version_number, revision_type, title, summary,
+    recovery_steps, prevention_steps, corrective_actions, change_reason,
+    review_status, submitted_by, reviewed_at, published_at
+) values
+    ('78787878-7878-4787-8787-787878787878', '34343434-3434-4343-8343-343434343434',
+     1, 'initial',
+     'DEMO: Official callback verification & collect-request freeze',
+     'DEMO DATA — Verified guidance from Demo Fintech One on stopping fake support callback scams and freezing unauthorized collect requests.',
+     '["Freeze instant collect approvals inside the official app security tab.", "Capture the transaction reference ID and contact official in-app support within 15 minutes.", "File a dispute through the verified helpline listed on the official bank card."]'::jsonb,
+     '["Never approve a collect request to receive a refund.", "Verify caller identity exclusively through an in-app callback challenge."]'::jsonb,
+     '["Deployed automatic collect-request cool-off alerts for flagged callback numbers.", "Added explicit warning banner before approving high-value collect requests."]'::jsonb,
+     'Initial demo publication for Scam Solution Exchange.', 'approved',
+     '11111111-1111-4111-8111-111111111111', now() - interval '2 days', now() - interval '1 day'),
+    ('90909090-9090-4909-8909-909090909090', '56565656-5656-4565-8565-565656565656',
+     1, 'initial',
+     'DEMO: Community checklist for spotting spoofed support numbers',
+     'DEMO DATA — Community-submitted verification checklist for distinguishing genuine customer care lines from spoofed VoIP callbacks.',
+     '["Disconnect immediately and dial the number printed on the back of your payment card.", "Check recent SMS headers for short-code mismatch before taking action."]'::jsonb,
+     '["Enable transaction SMS alerts for all accounts.", "Disable remote screen-sharing permissions on mobile devices."]'::jsonb,
+     '[]'::jsonb,
+     'Initial community demo publication.', 'approved',
+     '22222222-2222-4222-8222-222222222222', now() - interval '1 day', now() - interval '12 hours')
+on conflict (id) do nothing;
+
+insert into network.solution_ratings (id, solution_id, user_id, rating, is_helpful, feedback_note) values
+    ('13131313-1313-4131-8131-131313131313', '34343434-3434-4343-8343-343434343434', '22222222-2222-4222-8222-222222222222', 5, true, 'DEMO DATA — Clear recovery steps.'),
+    ('14141414-1414-4141-8141-141414141414', '56565656-5656-4565-8565-565656565656', '11111111-1111-4111-8111-111111111111', 4, true, 'DEMO DATA — Practical checklist.')
+on conflict (id) do nothing;
+
+insert into network.solution_comments (id, solution_id, author_id, body, moderation_status) values
+    ('15151515-1515-4151-8151-151515151515', '34343434-3434-4343-8343-343434343434',
+     '22222222-2222-4222-8222-222222222222',
+     'DEMO DATA — Confirmed that checking the in-app support tab immediately identifies fake callbacks.',
+     'approved')
 on conflict (id) do nothing;

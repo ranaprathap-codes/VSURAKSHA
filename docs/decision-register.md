@@ -36,3 +36,14 @@
 2. Product owner approves or rejects.
 3. Add a row above; update `canonical-register.md` if mechanics change.
 4. Never amend an approved decision silently.
+
+## Audit note — 2026-12-14
+
+D-001 through D-010 are unchanged. The reconciliation of the repository, specifications and linked Supabase project is in `docs/00-project-audit-and-implementation-readiness.md`.
+
+Observations recorded there, and not new product decisions:
+
+- Hosted `vsuraksha-dev` has migrations 001–018 applied. Local untracked migration 019 (`audit.idempotency_keys`) is not on the remote history.
+- An uncommitted API slice implements account, reports, evidence, moderation, public threats and awareness routes. Awareness is ahead of the D-002 Milestone 1 gate.
+- `README.md` on local `main` still contains unresolved merge conflict markers and a stale “nothing implemented” status.
+- Document 09 (`docs/implementation.md`) remains the delivery plan. It is not an implementation-status log.
