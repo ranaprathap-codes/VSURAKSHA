@@ -1,9 +1,8 @@
-# Local PostgreSQL for migration/RLS rehearsal and fast tests.
+# Local PostgreSQL + pilot microservices (API, background outbox worker, mTLS Nginx, isolated Lab Sandbox).
 # The hosted Supabase project is the development database of record (D-007);
-# this container exists so schema/RLS work never requires the network.
-# Start:  podman compose --file infra/compose.yaml up -d
-# Stop:   podman compose --file infra/compose.yaml down
-# Reset:  podman compose --file infra/compose.yaml down -v
+# the local db container exists so schema/RLS work never requires the network.
+# Start DB only: podman compose --file infra/compose.yaml up -d db
+# Start Pilot:   podman compose --file infra/compose.yaml --profile mtls up -d
 
 services:
   db:
@@ -25,6 +24,69 @@ services:
 
 # Redis is intentionally deferred (D-004/D-006): add only when a measured
 # workload requires a queue broker, per docs/tech.md §12.
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    profiles: ["pilot"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vsuraksha}:${POSTGRES_PASSWORD:-vsuraksha_dev}@db:5432/${POSTGRES_DB:-vsuraksha}
+      APP_ENV: development
+      ALLOW_DEV_TOKENS: "true"
+      ENABLE_BACKGROUND_WORKER: "false"
+      LAB_ENABLE_CONTAINER_SANDBOX: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    profiles: ["pilot"]
+    command:
+      - python
+      - -c
+      - |
+        import time
+        from app.services.worker import process_outbox_once
+        while True:
+            process_outbox_once(50)
+            time.sleep(10)
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vsuraksha}:${POSTGRES_PASSWORD:-vsuraksha_dev}@db:5432/${POSTGRES_DB:-vsuraksha}
+      APP_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx-mtls:
+    image: nginx:1.27-alpine
+    profiles: ["mtls"]
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./mtls/nginx-mtls.conf:/etc/nginx/nginx.conf:ro
+      - ./mtls/certs:/etc/nginx/certs:ro
+    depends_on:
+      - api
+
+  lab-sandbox-runner:
+    image: python:3.13-alpine
+    profiles: ["lab-sandbox"]
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 32
+    command: ["python3", "-c", "print('Hardened V-SURAKSHA lab sandbox ready')"]
 
 volumes:
   vsuraksha_pgdata:
