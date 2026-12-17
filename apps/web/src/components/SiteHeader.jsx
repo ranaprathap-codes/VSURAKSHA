@@ -2,21 +2,24 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "./Icon";
+import { useSession } from "@/providers/SessionProvider";
 import ApiHealth from "./ApiHealth";
 import { SessionBar } from "./exchange/SessionBar";
+import { Icon } from "./Icon";
 
 const navigation = [
   { href: "/exchange", label: "Solution Exchange", icon: "shield" },
   { href: "/threat-intelligence", label: "Intelligence", icon: "brain" },
   { href: "/awareness", label: "Awareness", icon: "book" },
-  { href: "/security-lab", label: "Lab", icon: "lab" },
+  { href: "/security-lab", label: "Cyber Lab", icon: "lab" },
   { href: "/enterprise", label: "Enterprise", icon: "building" },
   { href: "/assurance", label: "Assurance", icon: "check" },
 ];
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { actor } = useSession();
+
   return (
     <header className="vs-header">
       <div className="vs-header-inner">
@@ -32,8 +35,18 @@ export default function SiteHeader() {
         <div className="vs-header-actions">
           <ApiHealth />
           <SessionBar />
-          <Link className="vs-button vs-button-secondary vs-sign-in" href="/sign-in">Sign in</Link>
-          <button className="vs-menu-button" type="button" aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+          {!actor ? (
+            <Link className="vs-button vs-button-secondary vs-sign-in" href="/sign-in">Sign in</Link>
+          ) : (
+            <Link className="vs-button vs-button-secondary vs-sign-in" href="/account">Account</Link>
+          )}
+          <button
+            className="vs-menu-button"
+            type="button"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
             <span />
             <span />
           </button>
@@ -48,7 +61,12 @@ export default function SiteHeader() {
           ))}
           <Link href="/reports" onClick={() => setOpen(false)}>Report &amp; Trace</Link>
           <Link href="/verification" onClick={() => setOpen(false)}>Verification</Link>
-          <Link href="/sign-in" onClick={() => setOpen(false)}>Sign in</Link>
+          <Link href="/community" onClick={() => setOpen(false)}>Community</Link>
+          <Link href="/certifications" onClick={() => setOpen(false)}>Certifications</Link>
+          <Link href="/admin/system" onClick={() => setOpen(false)}>Administration</Link>
+          <Link href={actor ? "/account" : "/sign-in"} onClick={() => setOpen(false)}>
+            {actor ? "Account & Profile" : "Sign in"}
+          </Link>
         </nav>
       )}
     </header>

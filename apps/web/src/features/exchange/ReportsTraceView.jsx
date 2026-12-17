@@ -3,8 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { ProvenanceBadge, StagePill } from "@/components/exchange/ProvenanceBadge";
 import { WorkflowTimeline } from "@/components/exchange/WorkflowTimeline";
+import { apiRequest } from "@/lib/api";
 import { exchangeApi } from "@/lib/api/exchangeClient";
 import { useSession } from "@/providers/SessionProvider";
+
+async function sha256HexFromFile(file) {
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 export function ReportsTraceView() {
   const { token, actor } = useSession();
@@ -15,6 +24,8 @@ export function ReportsTraceView() {
   const [submitMsg, setSubmitMsg] = useState("");
 
   const [includeSolution, setIncludeSolution] = useState(false);
+  const [evidenceFile, setEvidenceFile] = useState(null);
+  const [evidenceState, setEvidenceState] = useState({ status: "idle", message: "" });
   const [form, setForm] = useState({
     category: "upi_payment_fraud",
     title: "",
@@ -50,11 +61,65 @@ export function ReportsTraceView() {
   async function handleInspectTrace(reportId) {
     if (!token) return;
     setError("");
+    setEvidenceState({ status: "idle", message: "" });
     try {
       const res = await exchangeApi.getReportTrace(reportId, token);
       setSelectedTrace(res.data);
     } catch (err) {
       setError(err.message || "Could not load report trace.");
+    }
+  }
+
+  async function handleUploadEvidence(e) {
+    e.preventDefault();
+    if (!token || !selectedTrace?.report?.id || !evidenceFile) return;
+    setEvidenceState({ status: "uploading", message: "Computing SHA-256 digest & requesting private upload intent…" });
+    try {
+      const sha256Hex = await sha256HexFromFile(evidenceFile);
+      const intentRes = await apiRequest(
+        `/api/v1/reports/${encodeURIComponent(selectedTrace.report.id)}/evidence-intents`,
+        {
+          method: "POST",
+          authenticated: true,
+          body: JSON.stringify({
+            original_filename: evidenceFile.name.slice(0, 120),
+            media_type: evidenceFile.type || "application/octet-stream",
+            byte_size: evidenceFile.size,
+            sha256_hex: sha256Hex,
+          }),
+        }
+      );
+      const intent = intentRes?.data;
+      if (!intent?.upload_url) {
+        setEvidenceState({
+          status: "partial",
+          message: `Evidence intent recorded (${intent?.evidence_id?.slice(0, 8)}…), but private Supabase Storage signed upload URL is not configured in this environment.`,
+        });
+        return;
+      }
+      const putRes = await fetch(intent.upload_url, {
+        method: "PUT",
+        headers: { "Content-Type": evidenceFile.type || "application/octet-stream" },
+        body: evidenceFile,
+      });
+      if (!putRes.ok) {
+        throw new Error(`Signed storage upload returned HTTP ${putRes.status}.`);
+      }
+      const completeRes = await apiRequest(
+        `/api/v1/reports/${encodeURIComponent(selectedTrace.report.id)}/evidence/${encodeURIComponent(intent.evidence_id)}/complete`,
+        {
+          method: "POST",
+          authenticated: true,
+          body: JSON.stringify({}),
+        }
+      );
+      setEvidenceState({
+        status: "done",
+        message: `Private evidence uploaded & logged (scan status: ${completeRes?.data?.scan_status || "pending"}).`,
+      });
+      setEvidenceFile(null);
+    } catch (err) {
+      setEvidenceState({ status: "error", message: err.message || "Could not upload private evidence." });
     }
   }
 
@@ -319,6 +384,34 @@ export function ReportsTraceView() {
                     ))}
                   </div>
                 ) : null}
+
+                <form
+                  onSubmit={handleUploadEvidence}
+                  className="rounded-xl border border-[var(--vs-border)] bg-slate-50/70 p-4 space-y-2.5 text-xs"
+                >
+                  <div className="font-semibold text-[var(--vs-text-primary)]">
+                    Attach private evidence (image, PDF, or plain-text log)
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf,text/plain"
+                      onChange={(e) => setEvidenceFile(e.target.files?.[0] || null)}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!evidenceFile || evidenceState.status === "uploading"}
+                      className="vs-button vs-button-secondary"
+                    >
+                      {evidenceState.status === "uploading" ? "Uploading…" : "Upload private evidence"}
+                    </button>
+                  </div>
+                  {evidenceState.message ? (
+                    <p role="status" className={evidenceState.status === "error" ? "text-rose-700" : "text-[var(--vs-text-secondary)]"}>
+                      {evidenceState.message}
+                    </p>
+                  ) : null}
+                </form>
               </>
             ) : (
               <p className="text-sm text-[var(--vs-text-secondary)]">

@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { setClientSessionToken } from "@/lib/api";
 import { exchangeApi } from "@/lib/api/exchangeClient";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 const SessionContext = createContext({
   token: "",
@@ -10,12 +11,12 @@ const SessionContext = createContext({
   loading: false,
   error: "",
   setAccessToken: async () => {},
-  signOut: () => {},
+  signOut: async () => {},
 });
 
 /**
- * Holds the active Supabase/API bearer token in memory (never in localStorage)
- * and loads authoritative roles, permissions, and organization memberships from /api/v1/me.
+ * Synchronizes Supabase Auth browser sessions (when configured) and Session Bar
+ * bearer tokens in memory, resolving authoritative DB roles/permissions via /api/v1/me.
  */
 export function SessionProvider({ children }) {
   const [token, setToken] = useState("");
@@ -51,11 +52,48 @@ export function SessionProvider({ children }) {
     }
   }, []);
 
-  const signOut = useCallback(() => {
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return undefined;
+    let active = true;
+    const supabase = getSupabaseClient();
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active && data?.session?.access_token) {
+          setAccessToken(data.session.access_token);
+        }
+      })
+      .catch(() => {});
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      if (session?.access_token) {
+        setAccessToken(session.access_token);
+      } else {
+        setClientSessionToken("");
+        setToken("");
+        setActor(null);
+      }
+    });
+    return () => {
+      active = false;
+      subscription?.unsubscribe();
+    };
+  }, [setAccessToken]);
+
+  const signOut = useCallback(async () => {
     setClientSessionToken("");
     setToken("");
     setActor(null);
     setError("");
+    if (isSupabaseConfigured()) {
+      try {
+        await getSupabaseClient().auth.signOut();
+      } catch {
+        // Ignore network failure on local sign-out
+      }
+    }
   }, []);
 
   return (

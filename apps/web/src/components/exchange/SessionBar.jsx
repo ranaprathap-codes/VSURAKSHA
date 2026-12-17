@@ -71,7 +71,7 @@ export function SessionBar() {
           <button
             type="button"
             onClick={() => setShowInput((v) => !v)}
-            className="rounded-lg bg-[var(--vs-color-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+            className="whitespace-nowrap rounded-lg bg-[var(--vs-color-primary)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-blue-700"
           >
             Connect Session
           </button>
