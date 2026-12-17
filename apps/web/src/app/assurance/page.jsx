@@ -18,7 +18,7 @@ export default function AssurancePage() {
     try {
       const [methRes, orgRes, assessRes] = await Promise.all([
         apiRequest("/api/v1/assurance/methodology"),
-        apiRequest("/api/v1/me/organizations", { authenticated: true }).catch(() => ({ data: [] })),
+        apiRequest("/api/v1/enterprise/organizations", { authenticated: true }).catch(() => ({ data: [] })),
         apiRequest("/api/v1/assurance/assessments", { authenticated: true }),
       ]);
       setMethodology(methRes.data);
@@ -67,7 +67,13 @@ export default function AssurancePage() {
         title="Security assurance & certification"
         description="Request scoped V-SEC assessments, run company-hosted mTLS/offline agents, and publish human-approved certifications."
         action={
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <Link className="vs-button vs-button-secondary" href="/assurance/agent">
+              Agents &amp; Packages
+            </Link>
+            <Link className="vs-button vs-button-secondary" href="/assurance/reviewer/queue">
+              Reviewer Queue
+            </Link>
             <Link className="vs-button vs-button-secondary" href="/assurance/methodology">
               V-SEC Methodology
             </Link>

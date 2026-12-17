@@ -15,8 +15,8 @@ export default function ThreatIntelligencePage() {
     try {
       const [threatsRes, campaignsRes, indicatorsRes] = await Promise.all([
         apiRequest("/api/v1/threats"),
-        apiRequest("/api/v1/intelligence/campaigns").catch(() => ({ data: [] })),
-        apiRequest("/api/v1/intelligence/indicators").catch(() => ({ data: [] })),
+        apiRequest("/api/v1/intelligence/campaigns", { authenticated: true }).catch(() => ({ data: [] })),
+        apiRequest("/api/v1/intelligence/indicators", { authenticated: true }).catch(() => ({ data: [] })),
       ]);
       setState({
         status: "success",

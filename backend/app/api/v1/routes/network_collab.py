@@ -8,7 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.dependencies import get_actor, get_request_id
 from app.core.database import fetch_all, fetch_one, service_context
 from app.core.errors import AppError, ErrorCodes
-from app.core.permissions import Actor, require
+from app.core.permissions import Actor, load_actor, require
+from app.core.security import verify_access_token
 from app.services.audit import write_audit
 
 router = APIRouter(prefix="/network", tags=["network"])
@@ -49,6 +50,19 @@ def get_researcher_profile(username: str, request: Request):
                 message="Researcher not found.",
                 status_code=404,
             )
+        sols = fetch_all(
+            conn,
+            """
+            select id, solution_ref, title, category, published_at
+            from network.scam_solutions
+            where submitted_by = %s
+              and verification_status = 'verified'
+              and publication_status = 'published'
+            order by published_at desc nulls last, created_at desc
+            limit 10
+            """,
+            (profile["id"],),
+        )
         sol_row = fetch_one(
             conn,
             """
@@ -81,6 +95,16 @@ def get_researcher_profile(username: str, request: Request):
             "bio": profile["bio"],
             "joined_at": profile["created_at"].isoformat(),
             "published_solutions_count": sol_row["c"] if sol_row else 0,
+            "collaborations_count": len(collabs),
+            "recent_solutions": [
+                {
+                    "id": str(s["id"]),
+                    "solution_ref": s["solution_ref"],
+                    "title": s["title"],
+                    "category": s["category"],
+                }
+                for s in sols
+            ],
             "collaborations": [
                 {
                     "id": str(c["id"]),
@@ -95,15 +119,31 @@ def get_researcher_profile(username: str, request: Request):
     }
 
 
+def _optional_actor(request: Request) -> Actor | None:
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer "):
+        return None
+    try:
+        claims = verify_access_token(auth[7:].strip())
+        with service_context() as conn:
+            return load_actor(conn, claims.subject)
+    except Exception:
+        return None
+
+
 @router.get("/collaborations")
 def list_collaborations(
     request: Request,
     threat_id: str | None = None,
-    actor: Actor = Depends(get_actor),
 ):
-    """List approved collaborations plus caller's own submissions."""
-    where = ["(c.moderation_status = 'approved' or c.author_id = %s)"]
-    params: list = [actor.user_id]
+    """List approved public collaborations (plus caller's own submissions when signed in)."""
+    actor = _optional_actor(request)
+    if actor is not None:
+        where = ["(c.moderation_status = 'approved' or c.author_id = %s)"]
+        params: list = [actor.user_id]
+    else:
+        where = ["(c.moderation_status = 'approved' and c.visibility = 'public_sanitized')"]
+        params = []
     if threat_id:
         where.append("c.threat_id = %s")
         params.append(uuid.UUID(threat_id))

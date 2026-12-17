@@ -33,8 +33,11 @@ export default function AdminSystemPage() {
         title="Platform governance & AI operations"
         description="System-wide module counters, AI triage telemetry, and quick links to RBAC, disclosures, trusted sources, and audit logs."
         action={
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Link className="vs-button vs-button-secondary" href="/admin/users">Users & Roles</Link>
+            <Link className="vs-button vs-button-secondary" href="/admin/content">Content</Link>
+            <Link className="vs-button vs-button-secondary" href="/admin/sources">Sources</Link>
+            <Link className="vs-button vs-button-secondary" href="/admin/referrals">Referrals</Link>
             <Link className="vs-button vs-button-secondary" href="/admin/audit">Audit Log</Link>
             <Link className="vs-button vs-button-primary" href="/admin/disclosures">Disclosures</Link>
           </div>

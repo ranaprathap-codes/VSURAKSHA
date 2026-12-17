@@ -98,7 +98,7 @@ export default function CommunityPage() {
                 {state.collaborations.map((c) => (
                   <div className="vs-list-row" key={c.id}>
                     <div>
-                      <strong>{c.title}</strong>
+                      <Link href={`/community/${c.id}`}><strong>{c.title}</strong></Link>
                       <p>{c.body}</p>
                       <span className="vs-pill">{c.contribution_type} · {c.author_name}</span>
                     </div>

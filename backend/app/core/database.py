@@ -15,9 +15,12 @@ from contextlib import contextmanager
 
 import psycopg2
 import psycopg2.extensions
+import psycopg2.extras
 import psycopg2.pool
 
 from app.core.config import settings
+
+psycopg2.extras.register_uuid()
 
 _pool: psycopg2.pool.ThreadedConnectionPool | None = None
 _pool_lock = threading.Lock()
