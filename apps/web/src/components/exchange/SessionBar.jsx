@@ -40,28 +40,29 @@ export function SessionBar() {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       {actor ? (
         <>
           <Link
             href="/notifications"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--vs-border)] bg-[var(--vs-bg-subtle)] px-3 py-1 text-xs font-medium text-[var(--vs-text-primary)] hover:border-blue-300"
+            aria-label={`Alerts (${unreadCount})`}
+            className="inline-flex whitespace-nowrap items-center gap-1 rounded-full border border-[var(--vs-border)] bg-[var(--vs-bg-subtle)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-medium text-[var(--vs-text-primary)] hover:border-blue-300"
           >
             <span aria-hidden="true">🔔</span>
-            <span>Alerts</span>
+            <span className="hidden sm:inline">Alerts</span>
             {unreadCount > 0 ? (
               <span className="rounded-full bg-[var(--vs-color-primary)] px-1.5 py-0.2 text-[10px] font-bold text-white">
                 {unreadCount}
               </span>
             ) : null}
           </Link>
-          <span className="hidden text-xs text-[var(--vs-text-secondary)] md:inline">
+          <span className="hidden whitespace-nowrap text-xs text-[var(--vs-text-secondary)] 2xl:inline">
             Roles: {actor.roles.join(", ")}
           </span>
           <button
             type="button"
             onClick={signOut}
-            className="rounded-lg border border-[var(--vs-border)] px-2.5 py-1 text-xs font-medium text-[var(--vs-text-secondary)] hover:bg-[var(--vs-bg-subtle)]"
+            className="whitespace-nowrap rounded-lg border border-[var(--vs-border)] px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-medium text-[var(--vs-text-secondary)] hover:bg-[var(--vs-bg-subtle)]"
           >
             Sign out
           </button>

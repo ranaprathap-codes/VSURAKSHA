@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import { ErrorState, LoadingState } from "@/components/State";
 import { apiRequest } from "@/lib/api";
@@ -69,6 +69,8 @@ export default function EnterpriseWorkspace({ activeTab = "overview" }) {
     setAssessments(assRes.data || []);
   }, []);
 
+  const selectedOrgRef = useRef("");
+
   const load = useCallback(async () => {
     setStatus("loading");
     setError(null);
@@ -76,7 +78,9 @@ export default function EnterpriseWorkspace({ activeTab = "overview" }) {
       const orgRes = await apiRequest("/api/v1/enterprise/organizations", { authenticated: true });
       const list = orgRes.data || [];
       setOrgs(list);
-      const nextId = list.some((o) => o.id === selectedOrgId) ? selectedOrgId : list[0]?.id || "";
+      const current = selectedOrgRef.current;
+      const nextId = list.some((o) => o.id === current) ? current : list[0]?.id || "";
+      selectedOrgRef.current = nextId;
       setSelectedOrgId(nextId);
       if (nextId) {
         await loadOrgDetails(nextId);
@@ -86,13 +90,14 @@ export default function EnterpriseWorkspace({ activeTab = "overview" }) {
       setError(err);
       setStatus("error");
     }
-  }, [selectedOrgId, loadOrgDetails]);
+  }, [loadOrgDetails]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const handleSelectOrg = async (orgId) => {
+    selectedOrgRef.current = orgId;
     setSelectedOrgId(orgId);
     if (orgId) {
       await loadOrgDetails(orgId);

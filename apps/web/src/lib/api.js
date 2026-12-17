@@ -4,13 +4,40 @@ const API_BASE_URL = (
   "http://localhost:8000"
 ).replace(/\/$/, "");
 
+const SESSION_STORAGE_KEY = "vsuraksha_session_token";
 let clientSessionToken = "";
 
+function normalizeToken(token) {
+  let clean = (token || "").trim();
+  if (clean.toLowerCase().startsWith("bearer ")) {
+    clean = clean.slice(7).trim();
+  }
+  return clean;
+}
+
 export function setClientSessionToken(token) {
-  clientSessionToken = (token || "").trim();
+  clientSessionToken = normalizeToken(token);
+  if (typeof window !== "undefined") {
+    try {
+      if (clientSessionToken) {
+        window.sessionStorage.setItem(SESSION_STORAGE_KEY, clientSessionToken);
+      } else {
+        window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore restricted storage contexts.
+    }
+  }
 }
 
 export function getClientSessionToken() {
+  if (!clientSessionToken && typeof window !== "undefined") {
+    try {
+      clientSessionToken = normalizeToken(window.sessionStorage.getItem(SESSION_STORAGE_KEY) || "");
+    } catch {
+      // Ignore restricted storage contexts.
+    }
+  }
   return clientSessionToken;
 }
 
@@ -23,8 +50,9 @@ export async function apiRequest(path, options = {}) {
   };
 
   if (authenticated && !headers.Authorization && !headers.authorization) {
-    if (clientSessionToken) {
-      headers.Authorization = `Bearer ${clientSessionToken}`;
+    const activeClientToken = getClientSessionToken();
+    if (activeClientToken) {
+      headers.Authorization = `Bearer ${activeClientToken}`;
     } else {
       const { getAccessToken, isSupabaseConfigured } = await import("./supabase");
       if (!isSupabaseConfigured()) {

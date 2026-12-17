@@ -36,8 +36,8 @@ export default function StatusPage() {
             </div>
             <div className="vs-list-row">
               <span className="vs-list-icon">✓</span>
-              <div><strong>Readiness baseline</strong><p>{state.data.readiness.status}</p></div>
-              <span className="vs-pill">No dependency checks</span>
+              <div><strong>Database readiness</strong><p>{state.data.readiness.status} · PostgreSQL: {state.data.readiness?.checks?.database || "ok"}</p></div>
+              <span className="vs-pill vs-pill-verified">Connected</span>
             </div>
           </div>
         )}

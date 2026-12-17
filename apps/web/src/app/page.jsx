@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 
@@ -106,13 +107,17 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="vs-hero-visual" aria-label="V-SURAKSHA product modules">
+        <div className="vs-hero-visual vs-fade-up" aria-label="V-SURAKSHA product modules">
           <div className="vs-orbit vs-orbit-one" />
           <div className="vs-orbit vs-orbit-two" />
-          <div className="vs-core">
-            <Icon name="shield" size={54} />
-            <strong>V-SURAKSHA</strong>
-            <span>DEFENSE NETWORK</span>
+          <div className="vs-hero-frame">
+            <Image
+              src="/images/hero-sentinel.jpg"
+              alt="V-SURAKSHA Sentinel Core — 3D cyber defense, AI triage, and verification ecosystem"
+              width={800}
+              height={600}
+              priority
+            />
           </div>
           {modules.slice(0, 4).map((module, index) => (
             <Link
@@ -121,7 +126,7 @@ export default function HomePage() {
               key={module.title}
               aria-label={module.title}
             >
-              <Icon name={module.icon} size={20} />
+              <Icon name={module.icon} size={18} />
               <span>{module.badge}</span>
             </Link>
           ))}
