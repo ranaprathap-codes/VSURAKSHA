@@ -679,7 +679,7 @@
           "network"
         ],
         "summary": "List Collaborations",
-        "description": "List approved collaborations plus caller's own submissions.",
+        "description": "List approved public collaborations (plus caller's own submissions when signed in).",
         "operationId": "list_collaborations_api_v1_network_collaborations_get",
         "parameters": [
           {
@@ -858,6 +858,66 @@
                 }
               ],
               "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/threats/map": {
+      "get": {
+        "tags": [
+          "threats"
+        ],
+        "summary": "India Threat Map",
+        "description": "Real verified regional scam aggregation across India (zero fabricated threats).",
+        "operationId": "india_threat_map_api_v1_threats_map_get",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 365,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
             }
           }
         ],
@@ -1205,6 +1265,70 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/gateway-status": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Hybrid Ai Gateway Status",
+        "description": "Return hybrid AI model gateway status, privacy scrubbing, and budget telemetry.",
+        "operationId": "hybrid_ai_gateway_status_api_v1_intelligence_gateway_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intelligence/graph": {
+      "get": {
+        "tags": [
+          "intelligence"
+        ],
+        "summary": "Get Threat Graph",
+        "description": "Interactive Threat Graph across threats, campaigns, organizations, reports, and indicators.",
+        "operationId": "get_threat_graph_api_v1_intelligence_graph_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 5,
+              "default": 40,
+              "title": "Limit"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -2713,6 +2837,26 @@
         }
       }
     },
+    "/api/v1/lab/capabilities": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Lab Capabilities",
+        "description": "Return dual Cyber Lab execution availability (browser exercises + isolated container runtime).",
+        "operationId": "lab_capabilities_api_v1_lab_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/lab/scenarios": {
       "get": {
         "tags": [
@@ -3052,6 +3196,47 @@
         }
       }
     },
+    "/api/v1/lab/runs/{run_id}/sandbox-check": {
+      "post": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Run Lab Container Sandbox",
+        "description": "Verify/execute an isolated disposable lab container diagnostic for a run.",
+        "operationId": "run_lab_container_sandbox_api_v1_lab_runs__run_id__sandbox_check_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/simulations/scenarios": {
       "get": {
         "tags": [
@@ -3191,6 +3376,57 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SimulationCommandIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/simulations/runs/{run_id}/flags": {
+      "post": {
+        "tags": [
+          "simulations"
+        ],
+        "summary": "Submit Ctf Flag",
+        "description": "Evaluate a CTF objective flag submission inside a Simulation Control Room run.",
+        "operationId": "submit_ctf_flag_api_v1_simulations_runs__run_id__flags_post",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationFlagIn"
               }
             }
           }
@@ -5031,6 +5267,91 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/workers/status": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Worker Status",
+        "operationId": "admin_worker_status_api_v1_admin_workers_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/workers/outbox/run": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Trigger Outbox Worker",
+        "operationId": "admin_trigger_outbox_worker_api_v1_admin_workers_outbox_run_post",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 200,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/WorkerRunIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -7377,6 +7698,12 @@
               }
             ],
             "title": "Organization Id"
+          },
+          "execution_mode": {
+            "type": "string",
+            "pattern": "^(browser|isolated_container)$",
+            "title": "Execution Mode",
+            "default": "browser"
           }
         },
         "type": "object",
@@ -8558,6 +8885,28 @@
         ],
         "title": "SimulationCommandIn"
       },
+      "SimulationFlagIn": {
+        "properties": {
+          "flag": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 4,
+            "title": "Flag"
+          },
+          "objective_id": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Objective Id",
+            "default": "obj-contain-lure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "flag"
+        ],
+        "title": "SimulationFlagIn"
+      },
       "SimulationRunCreate": {
         "properties": {
           "scenario_id": {
@@ -8580,6 +8929,12 @@
               }
             ],
             "title": "Organization Id"
+          },
+          "team_mode": {
+            "type": "string",
+            "pattern": "^(individual|red|blue|purple)$",
+            "title": "Team Mode",
+            "default": "blue"
           }
         },
         "type": "object",
@@ -9043,6 +9398,19 @@
           "reason_code"
         ],
         "title": "VerifyPayload"
+      },
+      "WorkerRunIn": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          }
+        },
+        "type": "object",
+        "title": "WorkerRunIn"
       }
     }
   }

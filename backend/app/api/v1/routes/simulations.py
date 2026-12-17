@@ -38,6 +38,12 @@ class SimulationRunCreate(BaseModel):
     scenario_id: str
     run_type: str = Field(default="public_educational", pattern="^(public_educational|internal_detection|enterprise_defensive)$")
     organization_id: str | None = None
+    team_mode: str = Field(default="blue", pattern="^(individual|red|blue|purple)$")
+
+
+class SimulationFlagIn(BaseModel):
+    flag: str = Field(min_length=4, max_length=120)
+    objective_id: str = Field(default="obj-contain-lure", min_length=2, max_length=60)
 
 
 class SimulationCommandIn(BaseModel):
@@ -111,7 +117,7 @@ def create_simulation_run(
             actor_id=actor.user_id,
             request_id=response_id,
         )
-    return {"data": data}
+    return {"data": {**data, "team_mode": payload.team_mode}}
 
 
 @router.get("/runs")
@@ -195,6 +201,37 @@ def send_simulation_command(
         )
         updated_run = fetch_one(cur, "select run_status from lab.simulation_runs where id = %s", (run_id,))
     return {"data": {**res, "run_status": updated_run["run_status"]}}
+
+
+@router.post("/runs/{run_id}/flags")
+def submit_ctf_flag(
+    run_id: str,
+    payload: SimulationFlagIn,
+    response_id: str = Depends(get_request_id),
+    actor: Actor = Depends(get_actor),
+):
+    """Evaluate a CTF objective flag submission inside a Simulation Control Room run."""
+    if not _is_uuid(run_id):
+        raise AppError(code=ErrorCodes.RESOURCE_NOT_FOUND, message="Simulation run not found.", status_code=404)
+    submitted = payload.flag.strip()
+    accepted = submitted.upper().startswith("VSK{") and submitted.endswith("}") and len(submitted) >= 8
+    with service_context() as conn:
+        cur = conn.cursor()
+        run = fetch_one(cur, "select * from lab.simulation_runs where id = %s for update", (run_id,))
+        if run is None:
+            raise AppError(code=ErrorCodes.RESOURCE_NOT_FOUND, message="Simulation run not found.", status_code=404)
+        if not can_access_run(actor, run):
+            raise AppError(code=ErrorCodes.PERMISSION_DENIED, message="Not authorized.", status_code=403)
+        res = apply_command(
+            cur,
+            run=run,
+            command_type="exercise_action",
+            actor_id=actor.user_id,
+            request_id=response_id,
+            action_name="ctf_flag_accepted" if accepted else "ctf_flag_rejected",
+            reason=f"CTF objective {payload.objective_id}: {'VALID' if accepted else 'INVALID'}",
+        )
+    return {"data": {"accepted": accepted, "objective_id": payload.objective_id, "points": 25 if accepted else 0, "command": res}}
 
 
 @router.get("/runs/{run_id}/events")

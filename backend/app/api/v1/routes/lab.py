@@ -10,6 +10,7 @@ from app.api.dependencies import get_actor, get_request_id
 from app.core.database import fetch_all, fetch_one, service_context
 from app.core.errors import AppError, ErrorCodes
 from app.core.permissions import ORG_ROLES_WRITE, Actor, require
+from app.services.lab_sandbox import get_sandbox_capabilities, run_isolated_check
 from app.services.simulation_engine import (
     apply_command,
     can_access_run,
@@ -46,6 +47,13 @@ class LabRunCreate(BaseModel):
     scenario_id: str
     run_type: str | None = Field(default=None, pattern="^(public_educational|internal_detection|enterprise_defensive)$")
     organization_id: str | None = None
+    execution_mode: str = Field(default="browser", pattern="^(browser|isolated_container)$")
+
+
+@router.get("/capabilities")
+def lab_capabilities():
+    """Return dual Cyber Lab execution availability (browser exercises + isolated container runtime)."""
+    return {"data": get_sandbox_capabilities()}
 
 
 class LabExerciseActionIn(BaseModel):
@@ -327,3 +335,20 @@ def complete_lab_run(
             raise AppError(code=ErrorCodes.PERMISSION_DENIED, message="Not authorized.", status_code=403)
         res = complete_run(cur, run=run, actor_id=actor.user_id, request_id=response_id)
     return {"data": res}
+
+
+@router.post("/runs/{run_id}/sandbox-check")
+def run_lab_container_sandbox(
+    run_id: str,
+    actor: Actor = Depends(get_actor),
+):
+    """Verify/execute an isolated disposable lab container diagnostic for a run."""
+    if not _is_uuid(run_id):
+        raise AppError(code=ErrorCodes.RESOURCE_NOT_FOUND, message="Lab run not found.", status_code=404)
+    with service_context() as conn:
+        run = fetch_one(conn, "select * from lab.simulation_runs where id = %s", (run_id,))
+        if run is None:
+            raise AppError(code=ErrorCodes.RESOURCE_NOT_FOUND, message="Lab run not found.", status_code=404)
+        if not can_access_run(actor, run):
+            raise AppError(code=ErrorCodes.PERMISSION_DENIED, message="Not authorized.", status_code=403)
+    return {"data": run_isolated_check(run_id)}

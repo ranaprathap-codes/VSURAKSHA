@@ -30,11 +30,28 @@ logger = logging.getLogger("vsuraksha.api")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import asyncio
+
     from app.core.database import close_pool, init_pool
+    from app.services.worker import process_outbox_once
+
     if not settings.database_url.startswith("host=sqlite"):
         init_pool()
+    worker_task = None
+    if settings.enable_background_worker:
+        async def _worker_loop():
+            while True:
+                try:
+                    process_outbox_once(50)
+                except Exception:  # noqa: BLE001
+                    logger.exception("worker.loop_error")
+                await asyncio.sleep(5)
+        worker_task = asyncio.create_task(_worker_loop())
+
     logger.info("api.startup environment=%s", settings.environment)
     yield
+    if worker_task is not None:
+        worker_task.cancel()
     close_pool()
     logger.info("api.shutdown")
 

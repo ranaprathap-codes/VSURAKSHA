@@ -35,6 +35,21 @@ class Settings(BaseSettings):
     rate_limit_report_per_minute: int = 10
     rate_limit_quiz_per_minute: int = 20
 
+    # Hybrid AI Gateway (local deterministic/NLP default + optional external LLM API).
+    ai_provider_url: str = ""
+    ai_provider_api_key: str = ""
+    ai_model_name: str = "gpt-4o-mini"
+    ai_timeout_seconds: float = 8.0
+    ai_max_external_calls_per_day: int = 200
+
+    # Cyber Lab Isolated Container Sandbox (never runs untrusted code on main server).
+    lab_enable_container_sandbox: bool = False
+    lab_sandbox_image: str = "alpine:3.20"
+    lab_sandbox_timeout_seconds: int = 10
+
+    # Background transactional outbox & notification worker loop.
+    enable_background_worker: bool = False
+
     # Comma-separated CORS origins (api-contract §15). Never "*".
     cors_origins: str = "http://localhost:3000"
 

@@ -72,6 +72,107 @@ def list_public_threats(
     }
 
 
+INDIA_STATES = [
+    ("IN-JK", "Jammu & Kashmir"), ("IN-LA", "Ladakh"), ("IN-HP", "Himachal Pradesh"),
+    ("IN-PB", "Punjab"), ("IN-CH", "Chandigarh"), ("IN-UK", "Uttarakhand"),
+    ("IN-HR", "Haryana"), ("IN-DL", "Delhi"), ("IN-RJ", "Rajasthan"),
+    ("IN-UP", "Uttar Pradesh"), ("IN-BR", "Bihar"), ("IN-SK", "Sikkim"),
+    ("IN-AR", "Arunachal Pradesh"), ("IN-NL", "Nagaland"), ("IN-MN", "Manipur"),
+    ("IN-MZ", "Mizoram"), ("IN-TR", "Tripura"), ("IN-ML", "Meghalaya"),
+    ("IN-AS", "Assam"), ("IN-WB", "West Bengal"), ("IN-JH", "Jharkhand"),
+    ("IN-OR", "Odisha"), ("IN-CG", "Chhattisgarh"), ("IN-MP", "Madhya Pradesh"),
+    ("IN-GJ", "Gujarat"), ("IN-DH", "Dadra & Nagar Haveli and Daman & Diu"),
+    ("IN-MH", "Maharashtra"), ("IN-TG", "Telangana"), ("IN-AP", "Andhra Pradesh"),
+    ("IN-KA", "Karnataka"), ("IN-GA", "Goa"), ("IN-KL", "Kerala"),
+    ("IN-TN", "Tamil Nadu"), ("IN-PY", "Puducherry"), ("IN-AN", "Andaman & Nicobar"),
+    ("IN-LD", "Lakshadweep"),
+]
+
+
+@router.get("/map")
+def india_threat_map(
+    request: Request,
+    category: str | None = None,
+    days: int = Query(default=30, ge=1, le=365),
+):
+    """Real verified regional scam aggregation across India (zero fabricated threats)."""
+    principal = request.client.host if request.client else "unknown"
+    check_rate("public_read", principal, 120)
+
+    where = [
+        "r.submission_status in ('verified', 'resolved')",
+        "r.visibility = 'public_sanitized'",
+        "r.region_code is not null",
+        "r.submitted_at >= now() - make_interval(days => %s)",
+    ]
+    params: list = [days]
+    if category:
+        where.append("r.category = %s")
+        params.append(category)
+
+    with service_context() as conn:
+        rows = fetch_all(
+            conn,
+            f"""
+            select
+                upper(r.region_code) as region_code,
+                count(*) as verified_report_count,
+                count(*) filter (where r.submitted_at >= now() - interval '7 days') as last_7d_count,
+                count(*) filter (where r.submitted_at < now() - interval '7 days'
+                                   and r.submitted_at >= now() - interval '14 days') as prev_7d_count,
+                mode() within group (order by r.category) as top_category,
+                max(r.published_at) as latest_published_at
+            from network.reports r
+            where {' and '.join(where)}
+            group by upper(r.region_code)
+            """,
+            params,
+        )
+        threat_total = fetch_all(
+            conn,
+            """
+            select count(*) as total, max(updated_at) as latest_at
+            from network.threats
+            where publication_status = 'public'
+              and verification_status in ('verified', 'resolved')
+            """,
+        )
+
+    by_code = {r["region_code"]: r for r in rows}
+    regions = []
+    for code, name in INDIA_STATES:
+        r = by_code.get(code)
+        cnt = int(r["verified_report_count"]) if r else 0
+        c7 = int(r["last_7d_count"]) if r else 0
+        p7 = int(r["prev_7d_count"]) if r else 0
+        regions.append(
+            {
+                "region_code": code,
+                "state_name": name,
+                "verified_report_count": cnt,
+                "last_7d_count": c7,
+                "trend_delta_7d": c7 - p7,
+                "top_category": r["top_category"] if r else None,
+                "latest_published_at": r["latest_published_at"].isoformat() if r and r["latest_published_at"] else None,
+            }
+        )
+
+    t_summary = threat_total[0] if threat_total else {"total": 0, "latest_at": None}
+    return {
+        "data": {
+            "country": "IN",
+            "window_days": days,
+            "category_filter": category,
+            "total_verified_regional_reports": sum(x["verified_report_count"] for x in regions),
+            "total_public_verified_threats": int(t_summary["total"]),
+            "freshness_timestamp": t_summary["latest_at"].isoformat() if t_summary["latest_at"] else None,
+            "is_verified_live_data": True,
+            "is_synthetic": False,
+            "regions": regions,
+        }
+    }
+
+
 @router.get("/{threat_ref}")
 def get_public_threat(threat_ref: str, request: Request):
     principal = request.client.host if request.client else "unknown"

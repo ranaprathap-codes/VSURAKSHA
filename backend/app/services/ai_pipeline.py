@@ -21,6 +21,7 @@ from collections import Counter
 
 from app.core.database import fetch_all, fetch_one
 from app.core.errors import AppError, ErrorCodes
+from app.services.ai_gateway import enrich_with_hybrid_ai
 from app.services.audit import write_audit, write_outbox
 
 MODEL_NAME = "vsuraksha-hybrid-baseline"
@@ -501,6 +502,19 @@ def run_report_analysis(
     if not reason_codes:
         reason_codes.append("BASELINE_TRIAGE_COMPLETE")
 
+    local_summary = (
+        f"Classified as '{predicted_category}' (severity={severity_label}, "
+        f"confidence={confidence_score}%, priority={review_priority_score}/100, "
+        f"novelty={novelty_score}%, duplicate={duplicate_score}%). "
+        f"Extracted {len(indicators)} indicator(s)."
+    )
+    hybrid = enrich_with_hybrid_ai(
+        category=predicted_category,
+        title=report["title"],
+        description=report["description"],
+        local_summary=local_summary,
+    )
+    summary = hybrid["summary"]
     provenance = {
         "model_name": MODEL_NAME,
         "model_version": MODEL_VERSION,
@@ -508,6 +522,10 @@ def run_report_analysis(
         "source_report_id": str(report_id),
         "content_sha256": content_sha256,
         "human_verification_required": True,
+        "gateway_mode": hybrid["gateway_mode"],
+        "provider_used": hybrid["provider_used"],
+        "pii_scrubbed_for_external": hybrid["pii_scrubbed"],
+        "fallback_reason": hybrid["fallback_reason"],
     }
     explainability = {
         "predicted_category": predicted_category,
@@ -517,14 +535,9 @@ def run_report_analysis(
         "severity_numeric": sev_numeric,
         "correlated_report_ids": [str(c["report_id"]) for c in correlated_reports],
         "matched_threats": matched_threats[:5],
+        "recommended_checks": hybrid["recommended_checks"],
         "ai_policy": "Advisory triage only; AI never verifies, rejects, or declares guilt.",
     }
-    summary = (
-        f"Classified as '{predicted_category}' (severity={severity_label}, "
-        f"confidence={confidence_score}%, priority={review_priority_score}/100, "
-        f"novelty={novelty_score}%, duplicate={duplicate_score}%). "
-        f"Extracted {len(indicators)} indicator(s)."
-    )
 
     result_id = uuid.uuid4()
     cur.execute(

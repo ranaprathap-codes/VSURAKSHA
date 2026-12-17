@@ -13,6 +13,7 @@ from app.core.database import fetch_all, fetch_one, service_context
 from app.core.errors import AppError, ErrorCodes
 from app.core.permissions import Actor, require
 from app.services.audit import write_audit
+from app.services.worker import get_outbox_stats, process_outbox_once
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -444,3 +445,33 @@ def export_audit_events(
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="vsuraksha-audit-export.csv"'},
     )
+
+
+class WorkerRunIn(BaseModel):
+    limit: int = Field(default=50, ge=1, le=200)
+
+
+@router.get("/workers/status")
+def admin_worker_status(actor: Actor = Depends(get_actor)):
+    from app.core.config import settings
+
+    _require_admin(actor)
+    stats = get_outbox_stats()
+    return {
+        "data": {
+            **stats,
+            "outbox_counts": stats,
+            "background_worker_enabled": bool(settings.enable_background_worker),
+        }
+    }
+
+
+@router.post("/workers/outbox/run")
+def admin_trigger_outbox_worker(
+    payload: WorkerRunIn | None = None,
+    limit: int | None = Query(default=None, ge=1, le=200),
+    actor: Actor = Depends(get_actor),
+):
+    _require_admin(actor)
+    effective_limit = limit or (payload.limit if payload else 50)
+    return {"data": process_outbox_once(limit=effective_limit)}
