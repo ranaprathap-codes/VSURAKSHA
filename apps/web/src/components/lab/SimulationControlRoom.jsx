@@ -39,10 +39,8 @@ export default function SimulationControlRoom({ scenarioId, initialRunId = "", s
     const tl = replayRes.data.timeline || [];
     setEvents(tl);
     setReplayIndex(tl.length - 1);
-    if (!selectedNodeKey && detailRes.data?.nodes?.[0]?.node_key) {
-      setSelectedNodeKey(detailRes.data.nodes[0].node_key);
-    }
-  }, [selectedNodeKey]);
+    setSelectedNodeKey((prev) => prev || detailRes.data?.nodes?.[0]?.node_key || "");
+  }, []);
 
   const load = useCallback(async () => {
     setStatus("loading");

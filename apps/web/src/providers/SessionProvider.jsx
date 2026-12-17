@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getClientSessionToken, setClientSessionToken } from "@/lib/api";
+import { getClientSessionToken, normalizeToken, setClientSessionToken } from "@/lib/api";
 import { exchangeApi } from "@/lib/api/exchangeClient";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -25,10 +25,7 @@ export function SessionProvider({ children }) {
   const [error, setError] = useState("");
 
   const setAccessToken = useCallback(async (nextToken) => {
-    let trimmed = (nextToken || "").trim();
-    if (trimmed.toLowerCase().startsWith("bearer ")) {
-      trimmed = trimmed.slice(7).trim();
-    }
+    const trimmed = normalizeToken(nextToken);
     if (!trimmed) {
       setClientSessionToken("");
       setToken("");

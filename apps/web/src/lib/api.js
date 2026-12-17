@@ -7,10 +7,10 @@ const API_BASE_URL = (
 const SESSION_STORAGE_KEY = "vsuraksha_session_token";
 let clientSessionToken = "";
 
-function normalizeToken(token) {
-  let clean = (token || "").trim();
+export function normalizeToken(token) {
+  let clean = (token || "").trim().replace(/^["'`]+|["'`]+$/g, "").trim();
   if (clean.toLowerCase().startsWith("bearer ")) {
-    clean = clean.slice(7).trim();
+    clean = clean.slice(7).trim().replace(/^["'`]+|["'`]+$/g, "").trim();
   }
   return clean;
 }

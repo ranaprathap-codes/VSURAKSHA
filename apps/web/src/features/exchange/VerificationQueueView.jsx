@@ -35,13 +35,13 @@ export function VerificationQueueView() {
       setQueue(qRes.data);
       const orgs = orgRes.data || [];
       setOrganizations(orgs);
-      if (orgs.length > 0 && !assignOrgId) {
-        setAssignOrgId(orgs[0].id);
+      if (orgs.length > 0) {
+        setAssignOrgId((prev) => prev || orgs[0].id);
       }
     } catch (err) {
       setError(err.message || "Could not load moderation queue.");
     }
-  }, [token, isReviewer, assignOrgId]);
+  }, [token, isReviewer]);
 
   useEffect(() => {
     loadQueue();

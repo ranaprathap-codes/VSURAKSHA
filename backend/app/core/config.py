@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     enable_background_worker: bool = False
 
     # Comma-separated CORS origins (api-contract §15). Never "*".
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     @property
     def jwks_url(self) -> str:

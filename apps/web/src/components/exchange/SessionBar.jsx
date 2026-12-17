@@ -79,20 +79,26 @@ export function SessionBar() {
           {showInput ? (
             <form
               onSubmit={handleConnect}
-              className="vs-surface absolute right-0 top-10 z-30 w-80 space-y-2 p-4 shadow-lg"
+              className="vs-surface fixed sm:absolute right-3 sm:right-0 top-16 sm:top-10 z-50 w-[min(23rem,calc(100vw-24px))] space-y-2.5 p-4 shadow-xl"
             >
-              <label className="block text-xs font-semibold text-[var(--vs-text-primary)]">
-                Supabase Bearer Access Token
+              <label htmlFor="vs-session-token" className="block text-xs font-semibold text-[var(--vs-text-primary)]">
+                Access Token (Supabase or Local Dev JWT)
               </label>
               <input
-                type="password"
+                id="vs-session-token"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
                 value={draftToken}
                 onChange={(e) => setDraftToken(e.target.value)}
-                placeholder="Paste verified session JWT"
-                className="w-full rounded-lg border border-[var(--vs-border)] px-2.5 py-1.5 text-xs"
+                placeholder="Paste eyJ... token (with or without Bearer)"
+                className="w-full rounded-lg border border-[var(--vs-border)] bg-white px-2.5 py-1.5 font-mono text-xs text-[var(--vs-text-primary)]"
                 required
               />
               {error ? <p className="text-xs text-[var(--vs-color-danger)]">{error}</p> : null}
+              <p className="text-[11px] text-[var(--vs-text-secondary)]">
+                Local mode uses HS256 tokens from <code>backend/scripts/local_tokens.py</code>.
+              </p>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"

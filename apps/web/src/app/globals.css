@@ -1,19 +1,19 @@
 @import "tailwindcss";
 :root {
   color-scheme: light;
-  --vs-color-primary: #2563eb;
-  --vs-color-ai: #7c3aed;
-  --vs-color-network: #0891b2;
-  --vs-color-verified: #0d9488;
-  --vs-color-success: #16a36a;
+  --vs-color-primary: #1e40af;
+  --vs-color-ai: #6d28d9;
+  --vs-color-network: #0284c7;
+  --vs-color-verified: #0f766e;
+  --vs-color-success: #15803d;
   --vs-color-warning: #d97706;
-  --vs-color-danger: #dc4c4c;
-  --vs-bg-page: #f7f9fc;
+  --vs-color-danger: #dc2626;
+  --vs-bg-page: #f2f7fc;
   --vs-bg-surface: #ffffff;
-  --vs-bg-subtle: #f1f5f9;
-  --vs-text-primary: #172033;
-  --vs-text-secondary: #526078;
-  --vs-border: #e2e8f0;
+  --vs-bg-subtle: #edf3fa;
+  --vs-text-primary: #0f172a;
+  --vs-text-secondary: #475569;
+  --vs-border: #dbe5f1;
   --vs-radius-card: 1rem;
   --vs-radius-control: 0.75rem;
 }
@@ -23,9 +23,9 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 10% 4%, rgba(37,99,235,0.08), transparent 36%),
-    radial-gradient(circle at 90% 8%, rgba(124,58,237,0.07), transparent 34%),
-    radial-gradient(circle at 50% 48%, rgba(8,145,178,0.045), transparent 44%),
+    radial-gradient(circle at 8% 4%, rgba(15,118,110,0.09), transparent 36%),
+    radial-gradient(circle at 90% 8%, rgba(30,64,175,0.09), transparent 36%),
+    radial-gradient(circle at 52% 48%, rgba(109,40,217,0.055), transparent 45%),
     var(--vs-bg-page);
   color: var(--vs-text-primary);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,7 +47,7 @@ button, input, textarea, select { font: inherit; }
 .vs-header-inner { max-width: 1240px; height: 100%; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .vs-brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; white-space: nowrap; font-size: 17px; letter-spacing: -.02em; }
 .vs-brand strong { color: var(--vs-color-primary); }
-.vs-brand-mark { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 12px; color: white; background: linear-gradient(145deg,#3157e8,#6e55df); box-shadow: 0 8px 18px rgba(59,91,218,.24); transition: transform .22s ease; }
+.vs-brand-mark { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 12px; color: white; background: linear-gradient(145deg,#1e40af,#0f766e); box-shadow: 0 8px 18px rgba(15,118,110,.24); transition: transform .22s ease; }
 .vs-brand:hover .vs-brand-mark { transform: scale(1.05) rotate(-3deg); }
 .vs-desktop-nav { display: flex; align-items: center; gap: 18px; margin-left: auto; margin-right: 16px; }
 .vs-desktop-nav a { position: relative; white-space: nowrap; color: var(--vs-text-secondary); font-size: 13.5px; font-weight: 650; transition: color .2s; }
@@ -69,7 +69,7 @@ button, input, textarea, select { font: inherit; }
 .vs-button { position: relative; overflow: hidden; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; border: 1px solid transparent; padding: 0 16px; font-size: 14px; font-weight: 750; cursor: pointer; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s, background .2s, border-color .2s; }
 .vs-button:hover { transform: translateY(-2px); }
 .vs-button:active { transform: translateY(0); }
-.vs-button-primary { color: white; background: linear-gradient(135deg,#2563eb 0%,#4f46e5 55%,#7c3aed 100%); box-shadow: 0 10px 26px rgba(37,99,235,.22), inset 0 1px 0 rgba(255,255,255,.26); }
+.vs-button-primary { color: white; background: linear-gradient(135deg,#1e40af 0%,#0284c7 52%,#0f766e 100%); box-shadow: 0 10px 26px rgba(15,118,110,.22), inset 0 1px 0 rgba(255,255,255,.26); }
 .vs-button-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%); transform: translateX(-120%); transition: transform .65s ease; }
 .vs-button-primary:hover::after { transform: translateX(120%); }
 .vs-button-secondary { border-color: rgba(203,213,225,.85); background: rgba(255,255,255,.88); backdrop-filter: blur(10px); color: var(--vs-text-primary); box-shadow: 0 4px 12px rgba(30,41,59,.04); }
@@ -81,7 +81,7 @@ button, input, textarea, select { font: inherit; }
 .vs-eyebrow { margin: 0 0 12px; color: var(--vs-color-primary); font-size: 12px; line-height: 1.2; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .vs-eyebrow span { display: inline-block; width: 20px; height: 2px; margin: 0 8px 3px 0; background: var(--vs-color-primary); }
 .vs-hero h1 { max-width: 690px; margin: 0; font-size: clamp(44px,5.8vw,74px); line-height: 1.0; letter-spacing: -.055em; }
-.vs-hero h1 span { background: linear-gradient(120deg, #2563eb 0%, #7c3aed 65%, #0891b2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vs-hero h1 span { background: linear-gradient(120deg, #1e40af 0%, #0284c7 52%, #0f766e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .vs-hero-lead { max-width: 610px; margin: 24px 0 0; color: var(--vs-text-secondary); font-size: 17.5px; line-height: 1.7; }
 .vs-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .vs-trust-line { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; color: var(--vs-text-secondary); font-size: 12px; }
@@ -118,7 +118,7 @@ button, input, textarea, select { font: inherit; }
 .vs-page-header { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .vs-page-header h1 { margin: 0; font-size: clamp(34px,4vw,48px); line-height: 1.05; letter-spacing: -.045em; }
 .vs-page-description { max-width: 680px; margin: 12px 0 0; color: var(--vs-text-secondary); line-height: 1.65; }
-.vs-header-action { flex: none; }
+.vs-header-action { flex: 0 1 auto; max-width: 100%; }
 .vs-grid-2 { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
 .vs-grid-3 { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
 .vs-card { border: 1px solid rgba(226,232,240,.92); border-radius: var(--vs-radius-card); background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 14px 36px rgba(45,65,115,.045), inset 0 1px 0 rgba(255,255,255,.92); transition: box-shadow .25s ease, border-color .25s ease; }

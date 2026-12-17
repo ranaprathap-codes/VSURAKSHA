@@ -3,9 +3,11 @@
  * Talks exclusively to the FastAPI backend; never connects directly to Postgres.
  */
 
-const API_BASE =
-  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_BASE_URL) ||
-  "http://localhost:8000";
+const API_BASE = (
+  (typeof process !== "undefined" &&
+    (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL)) ||
+  "http://localhost:8000"
+).replace(/\/$/, "");
 
 function buildUrl(path, params) {
   const url = new URL(`${API_BASE.replace(/\/$/, "")}/api/v1${path}`);
